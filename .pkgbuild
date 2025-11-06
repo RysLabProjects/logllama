@@ -1,0 +1,20 @@
+# Maintainer: Your Name <your.email@example.com>
+pkgname=logllama
+pkgver=0.0.1
+pkgrel=1
+pkgdesc="AI-powered log analysis using local Ollama LLMs"
+arch=('any')
+url="https://github.com/ryslabprojects/logllama"
+license=('MIT')
+depends=('curl' 'jq' 'bash')
+optdepends=('ollama: for local LLM inference'
+            'docker: for containerized Ollama deployment')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
+sha256sums=('SKIP')  # Update after first release
+
+package() {
+    cd "$srcdir/$pkgname-$pkgver"
+    install -Dm755 logllama.sh "$pkgdir/usr/bin/logllama"
+    install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
