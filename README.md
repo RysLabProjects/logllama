@@ -2,22 +2,20 @@
 
 **Because grep deserves a brain.**
 
-AI-powered log analysis using local Ollama LLMs. Built for sysadmins who want actionable insights without sending logs to the cloud.
+AI-powered log analysis using local Ollama LLMs. Built for sysadmins who want **accurate insights** without false positives or cloud dependencies.
 
-[![GitHub stars](https://img.shields.io/github/stars/ryslabprojects/logllama?style=social)](https://github.com/ryslabprojects/logllama)
+[![GitHub stars](https://img.shields.io/github/stars/ryslab/logllama?style=social)](https://github.com/ryslab/logllama)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 ---
 
-## Quick Start
+## 🚀 Quick Start
 ```bash
 # 1. Start Ollama
 docker compose up -d
 
 # 2. Install logllama
-sudo curl -fsSL -o /usr/local/bin/logllama \
-  https://raw.githubusercontent.com/ryslabprojects/logllama/main/logllama.sh
-sudo chmod +x /usr/local/bin/logllama
+sudo install -m 755 <(curl -fsSL https://raw.githubusercontent.com/ryslab/logllama/main/logllama.sh) /usr/local/bin/logllama
 
 # 3. Try it
 journalctl --since "10 min ago" | tail -50 | logllama
@@ -27,44 +25,148 @@ That's it.
 
 ---
 
-## Why LogLlama?
+## 🎯 Why LogLlama?
 
-**Traditional log analysis:**
+**Because you shouldn't accidentally send production secrets to the cloud:**
 ```bash
-$ journalctl -u ssh | grep -i error | less
-# Now spend 20 minutes reading cryptic error codes...
+# 😱 This could leak to OpenAI
+$ cat docker-compose.yml | chatgpt
+"Here's your analysis... (and your AWS_ACCESS_KEY_ID is now in their logs)"
+
+# ✅ This stays 100% local
+$ cat docker-compose.yml | logllama
+"Configuration analysis completed locally. No data sent externally."
 ```
 
-**With LogLlama:**
+**Because reading logs is tedious:**
 ```bash
-$ journalctl -u ssh | logllama
-ERRORS: SSH failed - invalid user 'admin' from 10.10.10.24
-ROOT CAUSE: Brute force attack
-ACTIONS: 1. Block IP  2. Install fail2ban  3. Check auth.log
+# 😴 Traditional approach
+$ journalctl -u nginx --since "1 hour ago" | grep -E "(error|fail|critical)" | less
+# 15 minutes later... "What does 'upstream timed out' actually mean?"
+
+# ⚡ LogLlama approach  
+$ journalctl -u nginx --since "1 hour ago" | logllama
+"Upstream timeouts to 10.0.1.23:3000 - check if backend service is healthy"
 ```
 
-Privacy-first (runs locally), works offline, no API keys needed.
+**Because AI hallucinations waste hours:**
+```bash
+# 🤦 Other AI tools invent problems
+$ systemctl status sshd | some-ai-tool
+"🚨 CRITICAL: Missing healthcheck configuration"
+# ...but systemd services don't HAVE healthchecks!
+
+# 🎯 LogLlama knows context
+$ systemctl status sshd | logllama
+"✅ HEALTHY - Service 'active (running)' with PID 1234"
+```
+
+**Because correlation is everything:**
+```bash
+# 🔗 Connect logs with configs in one command
+$ journalctl -u nginx | logllama /etc/nginx/nginx.conf --query "502 errors"
+"Port mismatch: nginx.conf proxies to :8080 but service listens on :3000"
+```
+
+**Because your time is valuable:**
+- **5 minutes** reading cryptic error codes vs.
+- **5 seconds** getting the root cause and fix
+
+**LogLlama: Get answers, not more questions.** 🎯
+## 🛡️ Anti-Hallucination Built-In
+
+LogLlama aggressively prevents false positives:
+
+- **"Healthy by default"** - assumes systems work unless proven otherwise
+- **Content-aware analysis** - knows Docker configs vs system logs vs Python tracebacks
+- **Clear evidence required** - won't invent problems from missing optional features
+- **CompTIA methodology** - structured troubleshooting (Identify → Theory → Test)
+
+**Stops common AI hallucinations:**
+- ❌ "Missing healthcheck" in valid docker-compose files
+- ❌ "Service problems" from "active (running)" status  
+- ❌ "Hardware issues" from normal dmesg driver loads
+- ❌ "Configuration errors" from minimal but valid configs
 
 ---
 
-## Features
+## ✨ Features
 
-- **100% Local** - Your logs never leave your machine
-- **Actionable** - Get specific commands and file paths, not vague suggestions
-- **Fast** - Instant feedback with proper error handling
-- **Terminal-Native** - Colors that auto-disable when piped
-- **Flexible** - Works with any Ollama model (mistral, llama3, phi, etc.)
-- **Zero Config** - Sensible defaults, customize via env vars
-- **Universal** - Linux, macOS, WSL, BSD. If it has bash, it works
+- **🎯 Accurate** - Anti-hallucination system prevents false positives
+- **🔒 100% Local** - Your logs never leave your machine
+- **🎪 Smart** - Content-aware analysis (Docker, systemd, Python, Nginx, etc.)
+- **🔍 Multi-Source** - Correlate logs + config files for root cause analysis
+- **⚡ Actionable** - Specific commands and file paths, not vague suggestions
+- **🎛️ Flexible** - Brief summaries to deep forensic analysis
+- **🌐 Universal** - Linux, macOS, WSL, BSD. If it has bash, it works
 
 ---
 
-## Ollama Setup with Docker
+## 📦 Installation
+
+### Quick Install (Recommended)
+```bash
+# Download and install in one command
+sudo install -m 755 <(curl -fsSL https://raw.githubusercontent.com/ryslab/logllama/main/logllama.sh) /usr/local/bin/logllama
+
+# Verify
+logllama --help
+```
+
+### Manual Download & Install
+```bash
+# Download and review the script first
+curl -fsSL -o logllama.sh https://raw.githubusercontent.com/ryslab/logllama/main/logllama.sh
+
+# Inspect it (always good practice!)
+less logllama.sh
+
+# Install with proper permissions
+sudo install -m 755 logllama.sh /usr/local/bin/logllama
+
+# Clean up
+rm logllama.sh
+```
+
+### One-Liner with Safety
+```bash
+# Download to temp file, review, then install
+curl -fsSL https://raw.githubusercontent.com/ryslab/logllama/main/logllama.sh -o /tmp/logllama.sh && \
+less /tmp/logllama.sh && \
+sudo install -m 755 /tmp/logllama.sh /usr/local/bin/logllama && \
+rm /tmp/logllama.sh
+```
+
+### Manual Install from Source
+```bash
+git clone https://github.com/ryslab/logllama.git
+cd logllama
+
+# Review the script
+less logllama.sh
+
+# Install with proper permissions  
+sudo install -m 755 logllama.sh /usr/local/bin/logllama
+```
+
+---
+
+## 🔒 Why These Methods?
+
+**Security Benefits:**
+- **Transparency** - You can review the script before installation
+- **Audit Trail** - File persists for later inspection
+- **Proper Permissions** - `install` sets correct ownership and modes
+- **No Pipe Risks** - Avoids potential pipe interception issues
+
+---
+
+## 🐳 Ollama Setup with Docker
 
 The easiest way to run Ollama with GPU support:
 ```bash
 # Clone repo (includes docker-compose.yml)
-git clone https://github.com/ryslabprojects/logllama.git
+git clone https://github.com/ryslab/logllama.git
 cd logllama
 
 # Start Ollama with GPU support
@@ -76,54 +178,118 @@ docker compose logs -f ollama-warmup
 # Test it works
 curl -s http://localhost:11434/api/tags | jq '.models[].name'
 ```
-```
 
-See [docker-compose.yml](docker-compose.yml) for configuration details.
 
 ---
 
-## Installation
+## 🎪 Usage Examples
 
-### Quick Install (Recommended)
+### Basic Log Analysis
 ```bash
-# Download and install
-sudo curl -fsSL -o /usr/local/bin/logllama \
-  https://raw.githubusercontent.com/ryslabprojects/logllama/main/logllama.sh
-sudo chmod +x /usr/local/bin/logllama
+# Service logs
+journalctl -xeu nginx | logllama
 
-# Verify
-logllama --help
+# Kernel errors  
+dmesg --level=err | logllama
+
+# Live log monitoring
+tail -f /var/log/nginx/error.log | logllama
 ```
 
-### Install from Source
+### Advanced Multi-Source Analysis
 ```bash
-# Clone repository
-git clone https://github.com/ryslabprojects/logllama.git
-cd logllama
+# Correlate service logs with config files
+journalctl -xeu nginx | logllama /etc/nginx/nginx.conf
 
-# Install dependencies
-sudo apt install curl jq  # Debian/Ubuntu
-# or: brew install curl jq  # macOS
+# Docker logs + compose file analysis
+docker logs myapp | logllama docker-compose.yml --query "startup issues"
 
-# Install script
-sudo make install
+# Multiple log files for correlation
+logllama /var/log/nginx/access.log /var/log/nginx/error.log --query "404 errors"
+```
 
-# Verify
-logllama --help
+### Focused Analysis
+```bash
+# Brief summary
+journalctl -u ssh | logllama --brief
+
+# Detailed analysis  
+dmesg | logllama --verbose
+
+# Deep forensic analysis with causal chains
+journalctl --since "1 hour ago" | logllama --deep
+
+# Custom context
+docker logs myapp | logllama --query "database connection timeouts"
 ```
 
 ---
 
-## Requirements
+## ⚙️ Configuration
 
-- **Ollama** running locally or remotely (see Docker setup above)
+### Environment Variables
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `MODEL` | `mistral` | Ollama model to use |
+| `OLLAMA_URL` | `http://localhost:11434` | Ollama API endpoint |
+| `MAX_BYTES` | `131072` (128 KiB) | Max input size before truncation |
+| `TIMEOUT` | `60` seconds | Request timeout |
+| `WORD_CAP` | `120` words | Response length limit |
+
+```bash
+MODEL=llama3 OLLAMA_URL=http://localhost:11434 logllama < /var/log/syslog
+```
+
+### Command Line Flags
+```bash
+logllama --help
+# --brief, --verbose, --deep, --debug     # Output detail levels
+# --cap=200                               # Custom word limit  
+# --query "context"                       # Focus analysis
+# --name=filename                         # Hint for content detection
+# --type=journald|docker-compose|python   # Force content type
+# --dry-run                               # Show prompt without API call
+```
+
+---
+
+## 📋 Example Outputs
+
+### ✅ Healthy System Detection
+```bash
+$ uname -r | logllama
+✅ HEALTHY - No issues detected
+Kernel version 6.17.6-2-cachyos represents normal system information, not an error.
+```
+
+### 🔍 Insufficient Evidence
+```bash
+$ dmesg | grep -i usb | head -5 | logllama  
+🔍 INSUFFICIENT EVIDENCE
+USB device resets may be normal operation. For diagnostics: dmesg --level=err
+```
+
+### 🚨 Genuine Issues
+```bash
+$ python3 -c "import json; json.loads('invalid')" 2>&1 | logllama
+🚨 GENUINE ISSUE:
+1) Problem: JSONDecodeError - Expecting value line 1 column 1
+2) Theory: Invalid JSON syntax in input string
+3) Test: Validate JSON with: python3 -m json.tool < file.json
+```
+
+---
+
+## 🛠️ Requirements
+
+- **Ollama** running locally or remotely
 - **Models** - at least one model pulled (default: `mistral`)
 - **Dependencies:**
 ```bash
   # Debian/Ubuntu
   sudo apt install curl jq
   
-  # macOS
+  # macOS  
   brew install curl jq
   
   # Arch Linux
@@ -132,86 +298,34 @@ logllama --help
 
 ---
 
-## Usage Examples
+## ❓ FAQ
 
-Analyze the last 200 lines of a systemd service log:
-```bash
-journalctl -xeu ssh.service | tail -200 | logllama
-```
+**Q: How is this different from other AI log tools?**
+A: Most AI tools are trained to "find problems" and invent issues. LogLlama assumes systems are healthy unless it sees clear, objective evidence of failures.
 
-Summarize kernel errors:
-```bash
-dmesg --level=err | logllama
-```
+**Q: What content types does it recognize?**
+A: Systemd journals, Docker Compose, Python tracebacks, Nginx/Apache errors, dmesg, JSON, YAML, shell scripts, and more.
 
-Watch a live service log stream:
-```bash
-tail -f /var/log/nginx/error.log | logllama
-```
+**Q: Can I use my own Ollama models?**
+A: Yes! Set `MODEL=your-model-name` to use any Ollama-compatible model.
 
-Custom model and timeout:
-```bash
-MODEL=llama3 TIMEOUT=120 journalctl -xeu docker.service | logllama
-```
+**Q: Is there a rate limit?**
+A: Only what your local Ollama instance can handle. All processing is local.
 
 ---
 
-## Configuration
-
-You can customize behavior with environment variables:
-
-| Variable | Default | Description |
-|----------|---------|-------------|
-| MODEL | mistral | Ollama model to use |
-| OLLAMA_URL | http://localhost:11434 | Ollama API endpoint |
-| MAX_BYTES | 131072 (128 KiB) | Max input size before truncation |
-| TIMEOUT | 60 seconds | Request timeout |
-
-Example:
-```bash
-MODEL=llama3 OLLAMA_URL=http://localhost:11434 logllama < /var/log/syslog
-```
-
----
-
-## Example Output
-```bash
-$ dmesg --level=err | logllama
-```
-
-Response:
-```
-ERRORS:
-- SSHD repeatedly failed with "Invalid user" attempts from 10.10.10.24
-- Failed password for invalid user admin (5 attempts)
-
-ROOT CAUSE:
-- Brute-force SSH login attempts from external IP
-
-ACTIONS:
-1. Block IP with: sudo ufw deny from 10.10.10.24
-2. Install fail2ban: sudo apt install fail2ban
-3. Review recent auth attempts: journalctl -u ssh | grep Failed
-```
-
----
-
-## Troubleshooting
+## 🐛 Troubleshooting
 
 **Ollama not reachable:**
 ```bash
 # Check if Ollama is running
 docker compose ps
 curl http://localhost:11434/api/tags
-
-# Check logs
-docker compose logs ollama
 ```
 
 **Model not found:**
 ```bash
 # List available models
-ollama list
 docker exec ollama ollama list
 
 # Pull a model
@@ -221,55 +335,68 @@ docker exec ollama ollama pull mistral
 **Slow responses:**
 - Try smaller models: `MODEL=phi logllama`
 - Increase timeout: `TIMEOUT=120 logllama`
+- Use brief mode: `logllama --brief`
 
 ---
 
-## Pro Tips
+## 🎪 Pro Tips
 
-Integrate logllama into your daily troubleshooting:
 ```bash
+# Aliases for daily use
 alias jl="journalctl -xeu"
 alias ai="logllama"
+alias aid="logllama --deep"
 
-jl ssh.service | tail -100 | ai
+# Quick service checks
+jl nginx.service | ai
+jl docker.service --since "1 hour ago" | ai --query "container crashes"
+
+# Multi-service correlation  
+{ jl nginx.service; jl php-fpm.service; } | ai --query "web stack issues"
 ```
 
 ---
 
-## Exit Codes
+## 📊 Exit Codes
 
 | Code | Meaning |
 |------|---------|
 | 0 | Success |
-| 64 | Usage error (no or empty input) |
-| 65 | Invalid data / malformed JSON |
-| 69 | Ollama unreachable or model not found |
-| 127 | Missing dependency (curl or jq) |
+| 64 | Usage error (bad input/flags) |
+| 65 | Data error (malformed API response) |
+| 69 | Service unavailable (Ollama unreachable) |
+| 127 | Missing dependency (curl/jq not found) |
 
 ---
 
-## Contributing
+## 🤝 Contributing
 
-Found a bug? Have an idea? [Open an issue](https://github.com/ryslabprojects/logllama/issues)!
+Found a bug? Have an idea? [Open an issue](https://github.com/ryslab/logllama/issues)!
 
-Pull requests welcome for:
-- New examples
-- Documentation improvements
-- Bug fixes
-
----
-
-## Support
-
-If you find LogLlama useful:
-- Star the repo
-- Report bugs
-- Share your use cases
+We welcome:
+- New content type detectors
+- Documentation improvements  
+- Bug fixes and performance optimizations
+- Additional examples and use cases
 
 ---
 
-## License
+## 📄 License
 
 MIT License © 2025 Ryan Nisly
 
 Free to use, modify, and distribute. See [LICENSE](LICENSE) for details.
+
+---
+
+## 🙏 Support
+
+If LogLlama saves you time:
+- ⭐ Star the repo
+- 🐛 Report bugs  
+- 💡 Share your use cases
+- 🔄 Tell fellow sysadmins
+
+**Because your time is better spent fixing real problems, not chasing AI hallucinations.** 🎯
+
+---
